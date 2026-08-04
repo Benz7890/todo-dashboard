@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To Do List Planner Dashboard</title>
+    <title>EXECUTIVE SUMMARY - HPV & WORKING TIME DASHBOARD</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -23,14 +23,16 @@
                         sans: ['Prompt', 'sans-serif'],
                     },
                     colors: {
-                        dashboard: {
-                            header: '#2c1352',
-                            dark: '#1e0c38',
-                            purple: '#4c1d95',
-                            accent: '#6d28d9',
-                            light: '#8b5cf6',
-                            soft: '#f3e8ff',
-                            card: '#ffffff',
+                        exec: {
+                            bg: '#f0f4f8',
+                            sidebar: '#ffffff',
+                            teal: '#14b8a6',
+                            tealDark: '#0d9488',
+                            blue: '#2563eb',
+                            purple: '#8b5cf6',
+                            pink: '#ec4899',
+                            dark: '#1e293b',
+                            card: '#ffffff'
                         }
                     }
                 }
@@ -40,1126 +42,743 @@
     <style>
         body {
             font-family: 'Prompt', sans-serif;
-            background-color: #f4f1f8;
+            background-color: #f1f5f9;
+            color: #334155;
+            overflow-x: hidden;
         }
-        /* Custom Scrollbar for Table */
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 4px;
+            background: #e2e8f0;
         }
         ::-webkit-scrollbar-thumb {
-            background: #c4b5fd;
+            background: #0d9488;
             border-radius: 4px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #8b5cf6;
+        .nav-icon-btn {
+            transition: all 0.2s ease-in-out;
         }
-        .status-badge-completed { background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
-        .status-badge-inprogress { background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-        .status-badge-notstarted { background-color: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }
-        
-        .priority-high { background-color: #fee2e2; color: #991b1b; }
-        .priority-medium { background-color: #ffedd5; color: #9a3412; }
-        .priority-low { background-color: #d1fae5; color: #065f46; }
-
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
+        .nav-icon-btn:hover {
+            transform: scale(1.08);
+        }
+        .nav-icon-btn.active {
+            background-color: #0d9488;
+            color: white;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+        }
+        .table-bar-fill {
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col pb-20 sm:pb-10">
+<body class="min-h-screen flex text-slate-800">
 
-    <!-- Top Header Banner -->
-    <header class="bg-dashboard-header text-white shadow-lg border-b-4 border-purple-400 w-full sticky top-0 z-30">
-        <div class="w-full px-4 py-3 sm:py-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
-                <div class="flex items-center gap-3 w-full sm:w-auto">
-                    <div class="p-2.5 sm:p-3 bg-purple-700/60 rounded-2xl border border-purple-400/30 shrink-0">
-                        <i class="fa-solid fa-list-check text-xl sm:text-2xl text-purple-200"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-wide text-white">To Do Planner</h1>
-                        <p class="text-xs text-purple-200 hidden sm:block">ระบบจัดการงาน คอนเทนต์แพลนเนอร์ และติดตามสถานะแบบเรียลไทม์</p>
-                    </div>
-                </div>
-
-                <!-- Action Controls -->
-                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                    <button onclick="openAddTaskModal()" class="hidden sm:flex bg-purple-600 hover:bg-purple-500 text-white font-medium px-4 py-2.5 rounded-xl shadow-md transition items-center gap-2 border border-purple-300/30 text-sm">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>เพิ่มงานใหม่</span>
-                    </button>
-                    <button onclick="exportToCSV()" class="flex-1 sm:flex-initial bg-white/10 hover:bg-white/20 text-purple-100 font-medium px-3 py-2 rounded-xl transition flex items-center justify-center gap-2 border border-white/20 text-xs sm:text-sm">
-                        <i class="fa-solid fa-file-csv"></i>
-                        <span>ส่งออก CSV</span>
-                    </button>
-                    <button onclick="confirmResetDemoData()" class="bg-white/10 hover:bg-white/20 text-purple-100 font-medium px-3 py-2 rounded-xl transition flex items-center justify-center border border-white/20 text-xs sm:text-sm" title="รีเซ็ตข้อมูลตัวอย่าง">
-                        <i class="fa-solid fa-rotate"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Container - Full Width -->
-    <main class="w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex-grow">
-
-        <!-- Top Stats & Charts Row (Full Fluid Grid) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5 mb-5 sm:mb-6">
-            
-            <!-- Calendar Widget (3 cols) -->
-            <div class="lg:col-span-3 bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col justify-between min-h-[220px]">
-                <div>
-                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-100">
-                        <button onclick="changeMonth(-1)" class="text-slate-400 hover:text-purple-700 p-1.5 active:bg-purple-50 rounded-lg"><i class="fa-solid fa-chevron-left"></i></button>
-                        <h3 id="calendarMonthYear" class="font-bold text-dashboard-header text-sm sm:text-base">May 2026</h3>
-                        <button onclick="changeMonth(1)" class="text-slate-400 hover:text-purple-700 p-1.5 active:bg-purple-50 rounded-lg"><i class="fa-solid fa-chevron-right"></i></button>
-                    </div>
-                    <!-- Days Header -->
-                    <div class="calendar-grid text-center font-semibold text-xs text-slate-400 mb-2">
-                        <div class="text-red-500">M</div>
-                        <div>T</div>
-                        <div>W</div>
-                        <div>T</div>
-                        <div>F</div>
-                        <div class="text-orange-500">S</div>
-                        <div class="text-orange-500">S</div>
-                    </div>
-                    <!-- Days Grid -->
-                    <div id="calendarDays" class="calendar-grid text-center text-xs gap-y-1">
-                        <!-- JS generated days -->
-                    </div>
-                </div>
-                <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-600"></span> มีงานส่ง</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span> วันนี้</span>
-                </div>
+    <!-- Left Vertical Navigation Bar (Matching Image 2 Style) -->
+    <aside class="w-16 sm:w-20 bg-white border-r border-slate-200 flex flex-col items-center py-4 justify-between shrink-0 z-30 shadow-sm">
+        <div class="flex flex-col items-center gap-5 w-full">
+            <!-- App Logo Icon -->
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center text-white shadow-md mb-2 cursor-pointer">
+                <i class="fa-solid fa-chart-pie text-lg"></i>
             </div>
 
-            <!-- Total Tasks Card (2 cols) -->
-            <div class="lg:col-span-2 bg-gradient-to-br from-dashboard-header to-dashboard-accent text-white rounded-2xl p-5 shadow-sm border border-purple-900 flex flex-col items-center justify-center text-center">
-                <span class="text-purple-200 text-xs sm:text-sm font-medium mb-1">จำนวนงานทั้งหมด</span>
-                <div id="kpiTotalTasks" class="text-4xl sm:text-5xl font-black tracking-tight my-1 sm:my-2">0</div>
-                <div class="mt-2 text-xs bg-white/10 px-3 py-1 rounded-full text-purple-100 backdrop-blur-sm">
-                    เสร็จสิ้น <span id="kpiCompletedPercent" class="font-bold text-emerald-300">0%</span>
-                </div>
+            <!-- "Navigate" Teal Header Badge -->
+            <div class="bg-teal-500 text-white text-[10px] sm:text-xs font-semibold px-2 py-1 rounded-lg shadow-sm text-center w-12 sm:w-14">
+                Navigate
             </div>
 
-            <!-- Chart 1: งานที่เสร็จ vs ยังไม่เสร็จ (2 cols) -->
-            <div class="lg:col-span-2 bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col justify-between min-h-[200px] sm:min-h-[220px]">
-                <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider text-center">สัดส่วนความสำเร็จ</h3>
-                <div class="relative flex-grow flex items-center justify-center h-32 sm:h-36">
-                    <canvas id="statusDonutChart"></canvas>
-                </div>
-                <div class="text-center text-xs text-slate-500 mt-1 flex justify-center gap-3">
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-800"></span> ไม่เสร็จ</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-300"></span> เสร็จแล้ว</span>
-                </div>
-            </div>
-
-            <!-- Chart 2: ระดับความสำคัญ (2 cols) -->
-            <div class="lg:col-span-2 bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col justify-between min-h-[200px] sm:min-h-[220px]">
-                <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider text-center">ระดับความสำคัญ</h3>
-                <div class="relative flex-grow flex items-center justify-center h-32 sm:h-36">
-                    <canvas id="priorityBarChart"></canvas>
-                </div>
-                <div class="text-center text-xs text-slate-400">High / Medium / Low</div>
-            </div>
-
-            <!-- Chart 3: เลยกำหนดไหม (3 cols) -->
-            <div class="lg:col-span-3 bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col justify-between min-h-[200px] sm:min-h-[220px]">
-                <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider text-center">สถานะวันครบกำหนด</h3>
-                <div class="relative flex-grow flex items-center justify-center h-32 sm:h-36">
-                    <canvas id="overdueChart"></canvas>
-                </div>
-                <div class="text-center text-xs text-slate-400">อยู่ในกำหนด vs เลยกำหนด</div>
-            </div>
-
+            <!-- Nav Icon Buttons -->
+            <button onclick="switchTab('overview')" id="nav-overview" class="nav-icon-btn active w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-chart-line"></i>
+            </button>
+            <button onclick="switchTab('hpv')" id="nav-hpv" class="nav-icon-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-100 text-amber-500 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-gauge-high"></i>
+            </button>
+            <button onclick="switchTab('workingtime')" id="nav-workingtime" class="nav-icon-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-100 text-blue-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-clock flex items-center justify-center"></i>
+            </button>
+            <button onclick="switchTab('ot')" id="nav-ot" class="nav-icon-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-100 text-emerald-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-user-clock"></i>
+            </button>
+            <button onclick="switchTab('table')" id="nav-table" class="nav-icon-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-100 text-purple-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-table-list"></i>
+            </button>
         </div>
 
-        <!-- Controls & Filters Bar -->
-        <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-purple-100 mb-5 sm:mb-6">
-            <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 sm:gap-4">
+        <!-- Bottom Action Icon -->
+        <div class="flex flex-col items-center gap-3">
+            <button onclick="exportDataCSV()" class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-600 flex items-center justify-center transition" title="Export CSV Data">
+                <i class="fa-solid fa-file-arrow-down"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+
+        <!-- Top Header & Global Filter Bar (Matching Image 2 Header) -->
+        <header class="bg-white px-4 sm:px-6 py-3 border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 
-                <!-- Search Box -->
-                <div class="relative w-full lg:w-96">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="ค้นหางาน, คีย์เวิร์ด..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition">
-                </div>
-
-                <!-- Filters Grid for Mobile -->
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto">
-                    <!-- Status Filter -->
-                    <select id="filterStatus" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                        <option value="ALL">สถานะทั้งหมด</option>
-                        <option value="Not Started">Not Started</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-
-                    <!-- Priority Filter -->
-                    <select id="filterPriority" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                        <option value="ALL">ความสำคัญทั้งหมด</option>
-                        <option value="High">High</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Low">Low</option>
-                    </select>
-
-                    <!-- Channel Filter -->
-                    <select id="filterChannel" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 col-span-2 sm:col-span-1">
-                        <option value="ALL">ช่องทางทั้งหมด</option>
-                        <option value="YouTube">YouTube</option>
-                        <option value="TikTok">TikTok</option>
-                        <option value="Instagram">Instagram</option>
-                        <option value="Blog">Blog</option>
-                        <option value="Facebook">Facebook</option>
-                        <option value="Podcast">Podcast</option>
-                    </select>
-
-                    <!-- Clear Filter Button -->
-                    <button onclick="clearFilters()" class="col-span-2 sm:col-span-1 text-xs text-purple-700 hover:text-purple-900 font-medium px-3 py-2 bg-purple-50 rounded-xl hover:bg-purple-100 transition flex items-center justify-center">
-                        <i class="fa-solid fa-filter-circle-xmark mr-1.5"></i>ล้างตัวกรอง
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mobile Task Cards List (Visible on Mobile / Screen < md) -->
-        <div id="mobileTaskCards" class="block md:hidden space-y-3 mb-6">
-            <!-- Mobile Cards rendered dynamically via JS -->
-        </div>
-
-        <!-- Data Table Card (Visible on Desktop / Screen >= md) -->
-        <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden w-full">
-            <div class="overflow-x-auto w-full">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-dashboard-header text-white text-xs uppercase tracking-wider font-semibold">
-                            <th class="py-3.5 px-3 text-center w-12">
-                                <i class="fa-solid fa-check"></i>
-                            </th>
-                            <th class="py-3.5 px-4 min-w-[220px]">งาน / ภารกิจ</th>
-                            <th class="py-3.5 px-3 min-w-[120px]">ช่องทาง</th>
-                            <th class="py-3.5 px-3 min-w-[130px]">สถานะ</th>
-                            <th class="py-3.5 px-3 min-w-[120px]">วันครบกำหนด</th>
-                            <th class="py-3.5 px-3 text-center min-w-[120px]">เหลือเวลา (วัน)</th>
-                            <th class="py-3.5 px-3 text-center min-w-[120px]">ระดับความสำคัญ</th>
-                            <th class="py-3.5 px-3 min-w-[140px]">ประเภทงาน</th>
-                            <th class="py-3.5 px-3 text-center min-w-[100px]">เวลาที่ใช้</th>
-                            <th class="py-3.5 px-4 min-w-[220px]">หมายเหตุ</th>
-                            <th class="py-3.5 px-3 text-center min-w-[100px]">จัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="taskTableBody" class="divide-y divide-slate-100 text-sm">
-                        <!-- Table Rows Rendered dynamically via JS -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Empty State -->
-        <div id="emptyState" class="hidden bg-white rounded-2xl p-8 text-center text-slate-400 border border-purple-100 my-4">
-            <i class="fa-solid fa-folder-open text-4xl mb-3 text-purple-200"></i>
-            <p class="text-base font-medium">ไม่พบข้อมูลงานตรงตามเงื่อนไข</p>
-            <button onclick="clearFilters()" class="mt-2 text-xs text-purple-600 hover:underline">ล้างตัวกรองเพื่อดูงานทั้งหมด</button>
-        </div>
-
-    </main>
-
-    <!-- Mobile Floating Action Button (FAB) -->
-    <button onclick="openAddTaskModal()" class="sm:hidden fixed bottom-5 right-5 z-40 bg-purple-700 active:bg-purple-800 text-white w-14 h-14 rounded-full shadow-2xl border-2 border-purple-300 flex items-center justify-center text-2xl transition-transform active:scale-95">
-        <i class="fa-solid fa-plus"></i>
-    </button>
-
-
-    <!-- Top Header Banner -->
-    <header class="bg-dashboard-header text-white shadow-lg border-b-4 border-purple-400 w-full">
-        <div class="w-full px-4 py-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <!-- Main Header Title -->
                 <div class="flex items-center gap-3">
-                    <div class="p-3 bg-purple-700/60 rounded-2xl border border-purple-400/30">
-                        <i class="fa-solid fa-list-check text-2xl text-purple-200"></i>
+                    <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold">
+                        <i class="fa-solid fa-chart-column"></i>
                     </div>
                     <div>
-                        <h1 class="text-2xl sm:text-3xl font-bold tracking-wide text-white">To Do List Planner Dashboard</h1>
-                        <p class="text-xs sm:text-sm text-purple-200">ระบบจัดการงาน คอนเทนต์แพลนเนอร์ และติดตามสถานะแบบเรียลไทม์</p>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-800 flex items-center gap-2">
+                            EXECUTIVE SUMMARY
+                        </h1>
+                        <p class="text-xs text-slate-500 font-medium">HPV Monthly Tracking & Working Time Performance Analysis (Mar'2026 - Aug'2026)</p>
                     </div>
                 </div>
 
-                <!-- Action Controls -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <button onclick="openAddTaskModal()" class="bg-purple-600 hover:bg-purple-500 text-white font-medium px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 border border-purple-300/30">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>เพิ่มงานใหม่</span>
-                    </button>
-                    <button onclick="exportToCSV()" class="bg-white/10 hover:bg-white/20 text-purple-100 font-medium px-3 py-2.5 rounded-xl transition flex items-center gap-2 border border-white/20">
-                        <i class="fa-solid fa-file-csv"></i>
-                        <span class="hidden sm:inline">ส่งออก CSV</span>
-                    </button>
-                    <button onclick="confirmResetDemoData()" class="bg-white/10 hover:bg-white/20 text-purple-100 font-medium px-3 py-2.5 rounded-xl transition flex items-center gap-2 border border-white/20" title="รีเซ็ตข้อมูลตัวอย่าง">
-                        <i class="fa-solid fa-rotate"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Container - Full Width -->
-    <main class="w-full px-4 sm:px-6 lg:px-8 py-6 flex-grow">
-
-        <!-- Top Stats & Charts Row (Full Fluid Grid) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 xl:grid-cols-12 gap-5 mb-6">
-            
-            <!-- Calendar Widget (3 cols) -->
-            <div class="lg:col-span-3 bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col justify-between min-h-[220px]">
-                <div>
-                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-100">
-                        <button onclick="changeMonth(-1)" class="text-slate-400 hover:text-purple-700 p-1"><i class="fa-solid fa-chevron-left"></i></button>
-                        <h3 id="calendarMonthYear" class="font-bold text-dashboard-header text-sm sm:text-base">May 2026</h3>
-                        <button onclick="changeMonth(1)" class="text-slate-400 hover:text-purple-700 p-1"><i class="fa-solid fa-chevron-right"></i></button>
+                <!-- Filters Bar (Top Right Dropdowns) -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                    <!-- Year Filter -->
+                    <div class="flex flex-col">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Year</label>
+                        <select id="filterYear" onchange="updateDashboard()" class="bg-blue-100/70 border border-blue-200 font-semibold text-blue-900 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="2026" selected>2026</option>
+                            <option value="2025">2025</option>
+                        </select>
                     </div>
-                    <!-- Days Header -->
-                    <div class="calendar-grid text-center font-semibold text-xs text-slate-400 mb-2">
-                        <div class="text-red-500">M</div>
-                        <div>T</div>
-                        <div>W</div>
-                        <div>T</div>
-                        <div>F</div>
-                        <div class="text-orange-500">S</div>
-                        <div class="text-orange-500">S</div>
+
+                    <!-- Quarter Filter -->
+                    <div class="flex flex-col">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Quarter</label>
+                        <select id="filterQuarter" onchange="updateDashboard()" class="bg-blue-100/70 border border-blue-200 font-semibold text-blue-900 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="All" selected>All</option>
+                            <option value="Q1">Q1 (Jan-Mar)</option>
+                            <option value="Q2">Q2 (Apr-Jun)</option>
+                            <option value="Q3">Q3 (Jul-Sep)</option>
+                        </select>
                     </div>
-                    <!-- Days Grid -->
-                    <div id="calendarDays" class="calendar-grid text-center text-xs gap-y-1">
-                        <!-- JS generated days -->
+
+                    <!-- Month Filter -->
+                    <div class="flex flex-col">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Month</label>
+                        <select id="filterMonth" onchange="updateDashboard()" class="bg-blue-100/70 border border-blue-200 font-semibold text-blue-900 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="Jun'2026" selected>Jun'2026</option>
+                            <option value="Jul'2026">Jul'2026</option>
+                            <option value="Aug'2026">Aug'2026</option>
+                            <option value="All">All Months</option>
+                        </select>
+                    </div>
+
+                    <!-- Department Filter -->
+                    <div class="flex flex-col">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Department</label>
+                        <select id="filterDept" onchange="updateDashboard()" class="bg-blue-100/70 border border-blue-200 font-semibold text-blue-900 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="All" selected>All (Factory)</option>
+                            <option value="Body">Body</option>
+                            <option value="Paint">Paint</option>
+                            <option value="GA">GA</option>
+                            <option value="QO+QM">QO+QM</option>
+                            <option value="Logistic">Logistic</option>
+                            <option value="Support">Support</option>
+                        </select>
+                    </div>
+
+                    <!-- Metric Switch Filter -->
+                    <div class="flex flex-col">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Metric View</label>
+                        <select id="filterMetric" onchange="updateDashboard()" class="bg-blue-100/70 border border-blue-200 font-semibold text-blue-900 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="All" selected>All Metrics</option>
+                            <option value="WorkingTime">Working Time</option>
+                            <option value="OT">Overtime (OT)</option>
+                            <option value="HPV">HPV Tracking</option>
+                        </select>
                     </div>
                 </div>
-                <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-600"></span> มีงานครบกำหนด</span>
-                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span> วันนี้</span>
-                </div>
             </div>
+        </header>
 
-            <!-- Total Tasks Card (2 cols) -->
-            <div class="lg:col-span-2 bg-gradient-to-br from-dashboard-header to-dashboard-accent text-white rounded-2xl p-5 shadow-sm border border-purple-900 flex flex-col items-center justify-center text-center">
-                <span class="text-purple-200 text-sm font-medium mb-1">จำนวนงานทั้งหมด</span>
-                <div id="kpiTotalTasks" class="text-5xl font-black tracking-tight my-2">0</div>
-                <div class="mt-2 text-xs bg-white/10 px-3 py-1 rounded-full text-purple-100 backdrop-blur-sm">
-                    เสร็จสิ้น <span id="kpiCompletedPercent" class="font-bold text-emerald-300">0%</span>
-                </div>
-            </div>
+        <!-- Content Body Wrapper -->
+        <div class="p-4 sm:p-6 space-y-6">
 
-            <!-- Chart 1: งานที่เสร็จ vs ยังไม่เสร็จ (2 cols) -->
-            <div class="lg:col-span-2 bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col justify-between min-h-[220px]">
-                <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider text-center">สัดส่วนความสำเร็จ</h3>
-                <div class="relative flex-grow flex items-center justify-center h-36">
-                    <canvas id="statusDonutChart"></canvas>
-                </div>
-                <div class="text-center text-xs text-slate-500 mt-1 flex justify-center gap-3">
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-800"></span> ไม่เสร็จ</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-300"></span> เสร็จแล้ว</span>
-                </div>
-            </div>
-
-            <!-- Chart 2: ระดับความสำคัญ (2 cols) -->
-            <div class="lg:col-span-2 bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col justify-between min-h-[220px]">
-                <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider text-center">ระดับความสำคัญ</h3>
-                <div class="relative flex-grow flex items-center justify-center h-36">
-                    <canvas id="priorityBarChart"></canvas>
-                </div>
-                <div class="text-center text-xs text-slate-400">High / Medium / Low</div>
-            </div>
-
-            <!-- Chart 3: เลยกำหนดไหม (3 cols) -->
-            <div class="lg:col-span-3 bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col justify-between min-h-[220px]">
-                <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider text-center">สถานะวันครบกำหนด</h3>
-                <div class="relative flex-grow flex items-center justify-center h-36">
-                    <canvas id="overdueChart"></canvas>
-                </div>
-                <div class="text-center text-xs text-slate-400">อยู่ในกำหนด vs เลยกำหนด</div>
-            </div>
-
-        </div>
-
-        <!-- Controls & Filters Bar -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 mb-6">
-            <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+            <!-- Top Row: 5 KPI Cards (Style exact match to Image 2) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 
-                <!-- Search Box -->
-                <div class="relative w-full lg:w-96">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
-                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="ค้นหางาน, คีย์เวิร์ด, หมายเหตุ..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition">
+                <!-- KPI Card 1: HPV ACC. Actual -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">HPV ACC. Actual</span>
+                            <div id="kpiHpvAcc" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">98.80</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-coins"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Target: <strong id="kpiHpvTarget" class="text-slate-700">103.50</strong></span>
+                        <span id="kpiHpvAch" class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">105.00% Ach</span>
+                    </div>
                 </div>
 
-                <!-- Filters -->
-                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                    <!-- Status Filter -->
-                    <select id="filterStatus" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 flex-1 sm:flex-initial">
-                        <option value="ALL">สถานะทั้งหมด</option>
-                        <option value="Not Started">Not Started</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-
-                    <!-- Priority Filter -->
-                    <select id="filterPriority" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 flex-1 sm:flex-initial">
-                        <option value="ALL">ความสำคัญทั้งหมด</option>
-                        <option value="High">High</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Low">Low</option>
-                    </select>
-
-                    <!-- Channel Filter -->
-                    <select id="filterChannel" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 flex-1 sm:flex-initial">
-                        <option value="ALL">ช่องทางทั้งหมด</option>
-                        <option value="YouTube">YouTube</option>
-                        <option value="TikTok">TikTok</option>
-                        <option value="Instagram">Instagram</option>
-                        <option value="Blog">Blog</option>
-                        <option value="Facebook">Facebook</option>
-                        <option value="Podcast">Podcast</option>
-                    </select>
-
-                    <!-- Clear Filter Button -->
-                    <button onclick="clearFilters()" class="text-xs text-purple-700 hover:text-purple-900 font-medium px-3 py-2 bg-purple-50 rounded-xl hover:bg-purple-100 transition">
-                        <i class="fa-solid fa-filter-circle-xmark mr-1"></i>ล้างตัวกรอง
-                    </button>
+                <!-- KPI Card 2: Workingtime Actual -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Workingtime Actual</span>
+                            <div id="kpiWorkingActual" class="text-2xl sm:text-3xl font-extrabold text-purple-600 mt-1">110,443</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Target: <strong id="kpiWorkingTarget" class="text-slate-700">155,283</strong></span>
+                        <span id="kpiWorkingAch" class="font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md">71.1% Ach</span>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- Data Table Card (Fluid width) -->
-        <div class="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden w-full">
-            <div class="overflow-x-auto w-full">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-dashboard-header text-white text-xs uppercase tracking-wider font-semibold">
-                            <th class="py-3.5 px-3 text-center w-12">
-                                <i class="fa-solid fa-check"></i>
-                            </th>
-                            <th class="py-3.5 px-4 min-w-[220px]">งาน / ภารกิจ</th>
-                            <th class="py-3.5 px-3 min-w-[120px]">ช่องทาง</th>
-                            <th class="py-3.5 px-3 min-w-[130px]">สถานะ</th>
-                            <th class="py-3.5 px-3 min-w-[120px]">วันครบกำหนด</th>
-                            <th class="py-3.5 px-3 text-center min-w-[120px]">เหลือเวลา (วัน)</th>
-                            <th class="py-3.5 px-3 text-center min-w-[120px]">ระดับความสำคัญ</th>
-                            <th class="py-3.5 px-3 min-w-[140px]">ประเภทงาน</th>
-                            <th class="py-3.5 px-3 text-center min-w-[100px]">เวลาที่ใช้</th>
-                            <th class="py-3.5 px-4 min-w-[220px]">หมายเหตุ</th>
-                            <th class="py-3.5 px-3 text-center min-w-[100px]">จัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="taskTableBody" class="divide-y divide-slate-100 text-sm">
-                        <!-- Table Rows Rendered dynamically via JS -->
-                    </tbody>
-                </table>
+                <!-- KPI Card 3: Overtime Actual (OT) -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">OT Actual (hrs)</span>
+                            <div id="kpiOtActual" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">4,971</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-user-clock"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Target: <strong id="kpiOtTarget" class="text-slate-700">9,907</strong></span>
+                        <span id="kpiOtAch" class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">50.2% Ach</span>
+                    </div>
+                </div>
+
+                <!-- KPI Card 4: % Risk Workingtime -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">% Risk to Target</span>
+                            <div id="kpiRiskPercent" class="text-2xl sm:text-3xl font-extrabold text-teal-600 mt-1">28.88%</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Remaining: <strong id="kpiRemaining" class="text-slate-700">44,840</strong></span>
+                        <span class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Safe</span>
+                    </div>
+                </div>
+
+                <!-- KPI Card 5: Monthly HPV % Ach -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Monthly HPV % Ach</span>
+                            <div id="kpiMonthlyHpvAch" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">131.32%</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Target: <strong id="kpiMonthlyHpvTarget" class="text-slate-700">162.50</strong></span>
+                        <span class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">111.60 Act</span>
+                    </div>
+                </div>
+
             </div>
 
-            <!-- Empty State -->
-            <div id="emptyState" class="hidden py-12 text-center text-slate-400">
-                <i class="fa-solid fa-folder-open text-4xl mb-3 text-purple-200"></i>
-                <p class="text-base font-medium">ไม่พบข้อมูลงานตรงตามเงื่อนไข</p>
-                <button onclick="clearFilters()" class="mt-2 text-xs text-purple-600 hover:underline">ล้างตัวกรองเพื่อดูงานทั้งหมด</button>
+            <!-- Middle Row: 2 Interactive Charts (Matching Image 2 Middle Section) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Chart Container 1: Trend Area Chart -->
+                <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+                            HPV, Workingtime and Overtime Trend
+                        </h3>
+                        <div class="flex items-center gap-3 text-xs text-slate-500 font-medium">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> HPV Target</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> HPV Actual</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span> Working Time</span>
+                        </div>
+                    </div>
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="trendAreaChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart Container 2: Combo Bar & Margin Line Chart -->
+                <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                            Department Performance & Achievement Margin
+                        </h3>
+                        <div class="flex items-center gap-3 text-xs text-slate-500 font-medium">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-md bg-teal-500"></span> Working Actual</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span> % Achievement</span>
+                        </div>
+                    </div>
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="deptComboChart"></canvas>
+                    </div>
+                </div>
+
             </div>
+
+            <!-- Bottom Section: Detailed Performance Table (Image 2 Style Table with Micro Bar Charts & Status Icons) -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                
+                <!-- Table Header Bar -->
+                <div class="bg-teal-600 text-white px-5 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <h3 class="font-bold text-base tracking-wide">Workingtime & Performance by Department and Sub-process</h3>
+                        <p class="text-xs text-teal-100">การเปรียบเทียบข้อมูล Target vs Actual, Variance % และสถานะความเสี่ยงรายแผนก</p>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <input type="text" id="tableSearch" oninput="renderTable()" placeholder="Search Department..." class="px-3 py-1.5 rounded-lg bg-white/20 text-white placeholder-teal-100 text-xs focus:outline-none focus:bg-white focus:text-slate-800 transition w-full sm:w-48">
+                        <button onclick="exportDataCSV()" class="bg-white/20 hover:bg-white/30 text-white text-xs px-3 py-1.5 rounded-lg transition shrink-0 flex items-center gap-1.5 font-medium">
+                            <i class="fa-solid fa-file-csv"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table Content Container -->
+                <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-teal-500/90 text-white font-semibold uppercase text-[11px] tracking-wider border-b border-teal-600">
+                                <th class="py-3 px-4 min-w-[180px]">Department (Store)</th>
+                                <th class="py-3 px-3 min-w-[140px]">Process / Sub-unit</th>
+                                <th class="py-3 px-3 text-right min-w-[130px]">Actual (hrs)</th>
+                                <th class="py-3 px-3 text-right min-w-[130px]">Target (hrs)</th>
+                                <th class="py-3 px-3 text-right min-w-[110px]">Budget (hrs)</th>
+                                <th class="py-3 px-3 text-center min-w-[90px]">Variance</th>
+                                <th class="py-3 px-3 text-center min-w-[110px]">Variance (%)</th>
+                                <th class="py-3 px-3 text-right min-w-[110px]">OT Actual</th>
+                                <th class="py-3 px-3 text-right min-w-[110px]">HPV Actual</th>
+                                <th class="py-3 px-3 text-center min-w-[90px]">% Ach Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="execTableBody" class="divide-y divide-slate-100 font-normal">
+                            <!-- Rows rendered dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Footer Summary -->
+                <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+                    <div>Showing Factory Total: <span class="font-bold text-slate-800">6 Departments, 12 Sub-processes</span></div>
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> On Target</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Moderate Variance</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> High Risk</span>
+                    </div>
+                </div>
+
+            </div>
+
         </div>
 
     </main>
-
-    <!-- Modal: Add / Edit Task -->
-    <div id="taskModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 border border-purple-100 my-8 transform transition-all">
-            <div class="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
-                <h3 id="modalTitle" class="text-lg font-bold text-dashboard-header flex items-center gap-2">
-                    <i class="fa-solid fa-pen-to-square text-purple-600"></i>
-                    <span>เพิ่มรายการงานใหม่</span>
-                </h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-
-            <form id="taskForm" onsubmit="saveTask(event)" class="space-y-4">
-                <input type="hidden" id="taskId">
-
-                <!-- Task Title -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่องาน / ภารกิจ *</label>
-                    <input type="text" id="taskTitle" required placeholder="เช่น คลิป 'วิธีเก็บเงิน 10,000 แรก'" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Channel -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทาง (Channel)</label>
-                        <select id="taskChannel" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                            <option value="YouTube">YouTube</option>
-                            <option value="TikTok">TikTok</option>
-                            <option value="Instagram">Instagram</option>
-                            <option value="Blog">Blog</option>
-                            <option value="Facebook">Facebook</option>
-                            <option value="Podcast">Podcast</option>
-                            <option value="General">ทั่วไป</option>
-                        </select>
-                    </div>
-
-                    <!-- Status -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะ (Status)</label>
-                        <select id="taskStatus" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                            <option value="Not Started">Not Started</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Completed">Completed</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Due Date -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">วันครบกำหนด *</label>
-                        <input type="date" id="taskDueDate" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                    </div>
-
-                    <!-- Priority -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">ระดับความสำคัญ</label>
-                        <select id="taskPriority" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                            <option value="High">High (สูง)</option>
-                            <option value="Medium" selected>Medium (ปานกลาง)</option>
-                            <option value="Low">Low (ต่ำ)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Category / Work Type -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">ประเภทงาน</label>
-                        <select id="taskCategory" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                            <option value="เขียนสคริปต์">เขียนสคริปต์</option>
-                            <option value="ถ่ายทำ">ถ่ายทำ</option>
-                            <option value="ตัดต่อวิดีโอ">ตัดต่อวิดีโอ</option>
-                            <option value="ออกแบบภาพ / ปก / TH">ออกแบบภาพ / ปก / TH</option>
-                            <option value="ทำ SEO / Research">ทำ SEO / Research</option>
-                            <option value="วางแผนคอนเทนต์">วางแผนคอนเทนต์</option>
-                            <option value="โพสต์ / อัพโหลด">โพสต์ / อัพโหลด</option>
-                            <option value="อื่นๆ">อื่นๆ</option>
-                        </select>
-                    </div>
-
-                    <!-- Time Spent -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">เวลาที่ใช้ (เช่น 2 ชม.)</label>
-                        <input type="text" id="taskTimeSpent" placeholder="เช่น 1 ชม., 2.5 ชม." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
-                    </div>
-                </div>
-
-                <!-- Notes -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ / คำอธิบายเพิ่มเติม</label>
-                    <textarea id="taskNotes" rows="3" placeholder="ระบุรายละเอียด เช่น เทมเพลตที่ใช้, คีย์เวิร์ด หรือลิงก์..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
-                </div>
-
-                <!-- Modal Action Buttons -->
-                <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium text-sm transition">ยกเลิก</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-medium text-sm transition shadow-md">บันทึกข้อมูล</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Custom Dialog Modal (Replaces Native Alert/Confirm) -->
-    <div id="customDialogModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-purple-100 text-center transform transition-all">
-            <div id="dialogIcon" class="w-12 h-12 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto mb-4 text-xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3 id="dialogTitle" class="text-lg font-bold text-slate-800 mb-2">แจ้งเตือน</h3>
-            <p id="dialogMessage" class="text-sm text-slate-600 mb-6">ข้อความแจ้งเตือน...</p>
-            <div class="flex justify-center gap-3">
-                <button id="dialogCancelBtn" onclick="closeCustomDialog(false)" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition hidden">ยกเลิก</button>
-                <button id="dialogConfirmBtn" onclick="closeCustomDialog(true)" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-medium transition shadow-md">ตกลง</button>
-            </div>
-        </div>
-    </div>
 
     <script>
-        const demoTasks = [
-            { id: "1", title: 'คลิป "วิธีเก็บเงิน 10,000 แรก"', channel: "YouTube", status: "In Progress", dueDate: "2026-05-07", priority: "High", category: "เขียนสคริปต์", timeSpent: "2 ชม.", notes: "เล่าแบบง่ายๆ ให้มือใหม่เข้าใจ" },
-            { id: "2", title: 'คลิปสั้น "3 วิธีลดรายจ่าย"', channel: "TikTok", status: "Not Started", dueDate: "2026-05-10", priority: "Medium", category: "ถ่ายทำ", timeSpent: "1 ชม.", notes: "ใช้หน้าจอมือถืออัดรีวิวแต่ละแอป" },
-            { id: "3", title: 'Infographic "5 วิธีคิดรายจ่าย"', channel: "Instagram", status: "Not Started", dueDate: "2026-05-13", priority: "Medium", category: "ตัดต่อวิดีโอ", timeSpent: "2 ชม.", notes: "ใช้ Canva Template + Icon การเงิน" },
-            { id: "4", title: 'Blog "วางแผนเกษียณง่ายๆ"', channel: "Blog", status: "In Progress", dueDate: "2026-05-10", priority: "Medium", category: "ตัดต่อวิดีโอ", timeSpent: "3 ชม.", notes: "ใส่ Keyword : เกษียณ, ออมเงิน, การลงทุน" },
-            { id: "5", title: 'Weekly Report: ค่าใช้จ่ายส่วนตัว', channel: "Facebook", status: "Completed", dueDate: "2026-05-10", priority: "Low", category: "ออกแบบภาพ / ปก / TH", timeSpent: "1 ชม.", notes: "แชร์เป็นตัวอย่างตารางรายรับ-รายจ่ายจริง" },
-            { id: "6", title: 'Podcast EP.1 "หนี้ดี vs หนี้เสีย"', channel: "Podcast", status: "In Progress", dueDate: "2026-05-30", priority: "High", category: "ทำ SEO / Research", timeSpent: "2 ชม.", notes: "ยกตัวอย่างเคสจริงเรื่องบัตรเครดิต" },
-            { id: "7", title: 'คลิป Shorts "สูตร 50/30/20"', channel: "YouTube", status: "Not Started", dueDate: "2026-05-27", priority: "Medium", category: "ถ่ายทำ", timeSpent: "1 ชม.", notes: "สรุปวิธีแบ่งเงินเป็น 3 กองใน 30 วิ" },
-            { id: "8", title: 'Reel "ลงทุนกองทุนง่ายๆ"', channel: "Instagram", status: "Not Started", dueDate: "2026-05-10", priority: "Medium", category: "วางแผนคอนเทนต์", timeSpent: "1 ชม.", notes: "เขียน Caption + Hashtag #ลงทุนมือใหม่" },
-            { id: "9", title: 'Blog "DCA หุ้นคืออะไร"', channel: "Blog", status: "In Progress", dueDate: "2026-05-10", priority: "Low", category: "โพสต์ / อัพโหลด", timeSpent: "4 ชม.", notes: "ใส่กราฟประกอบจาก Excel / Google Sheets" },
-            { id: "10", title: 'Monthly Analytics Review', channel: "YouTube", status: "Not Started", dueDate: "2026-05-10", priority: "High", category: "ทำ SEO / Research", timeSpent: "2 ชม.", notes: "วิเคราะห์ยอดวิวคลิปการเงินประจำเดือน" }
-        ];
-
-        let tasks = JSON.parse(localStorage.getItem('todo_planner_tasks')) || demoTasks;
-
-        // Current Anchor Date set to May 2026
-        let currentCalendarDate = new Date(2026, 4, 18);
-
-        let statusChartInstance = null;
-        let priorityChartInstance = null;
-        let overdueChartInstance = null;
-
-        let dialogCallback = null;
-
-        window.onload = function() {
-            renderTable();
-            renderCalendar();
-            initCharts();
-            updateKPIs();
-
-            // Handle window resize for charts auto responsiveness
-            window.addEventListener('resize', () => {
-                if (statusChartInstance) statusChartInstance.resize();
-                if (priorityChartInstance) priorityChartInstance.resize();
-                if (overdueChartInstance) overdueChartInstance.resize();
-            });
+        // Data Structure extracted and mapped from Image 1 & Image 2
+        const rawDashboardData = {
+            monthlyTracking: [
+                { month: "Mar'2026", hpvTarget: 106.40, hpvActual: 100.76, workingTarget: 150000, workingActual: 112000, otActual: 4500 },
+                { month: "Apr'2026", hpvTarget: 105.90, hpvActual: 99.90, workingTarget: 152000, workingActual: 114000, otActual: 4600 },
+                { month: "May'2026", hpvTarget: 102.20, hpvActual: 98.70, workingTarget: 154000, workingActual: 111500, otActual: 4800 },
+                { month: "Jun'2026", hpvTarget: 100.60, hpvActual: 97.45, workingTarget: 155283, workingActual: 110443, otActual: 4971 },
+                { month: "Jul'2026", hpvTarget: 103.50, hpvActual: 98.80, workingTarget: 156000, workingActual: 115000, otActual: 5100 },
+                { month: "Aug'2026", hpvTarget: 103.50, hpvActual: 99.10, workingTarget: 158000, workingActual: 118000, otActual: 5200 }
+            ],
+            departments: [
+                {
+                    name: "Body",
+                    code: "BODY-01",
+                    subProcesses: [
+                        { name: "Body Assembly", actual: 8200, target: 10500, budget: 10000, otActual: 100, hpvActual: 36.40 },
+                        { name: "Body Welding", actual: 5026, target: 6998, budget: 6800, otActual: 65, hpvActual: 17.50 }
+                    ],
+                    target: 17498, actual: 13226, budget: 16800, remaining: 4272, riskPercent: 24.41, otTarget: 250, otActual: 165, otPercent: 66, hpvActual: 36.40, hpvAcc: 17.50
+                },
+                {
+                    name: "Paint",
+                    code: "PAINT-02",
+                    subProcesses: [
+                        { name: "E-Coat / Primer", actual: 9100, target: 10800, budget: 10500, otActual: 600, hpvActual: 45.20 },
+                        { name: "Top Coat Paint", actual: 7075, target: 8260, budget: 8000, otActual: 540, hpvActual: 18.30 }
+                    ],
+                    target: 19060, actual: 16175, budget: 18500, remaining: 2885, riskPercent: 15.14, otTarget: 1460, otActual: 1140, otPercent: 78, hpvActual: 45.20, hpvAcc: 18.30
+                },
+                {
+                    name: "GA",
+                    code: "GA-03",
+                    subProcesses: [
+                        { name: "General Assembly Line 1", actual: 28000, target: 32000, budget: 31000, otActual: 800, hpvActual: 47.60 },
+                        { name: "General Assembly Line 2", actual: 16503, target: 18696, budget: 18000, otActual: 534, hpvActual: 32.00 }
+                    ],
+                    target: 50696, actual: 44503, budget: 49000, remaining: 6193, riskPercent: 12.22, otTarget: 3000, otActual: 1334, otPercent: 44, hpvActual: 47.60, hpvAcc: 32.00
+                },
+                {
+                    name: "QO+QM",
+                    code: "QO-04",
+                    subProcesses: [
+                        { name: "Quality Assurance", actual: 4800, target: 8500, budget: 8000, otActual: 70, hpvActual: 7.80 },
+                        { name: "Quality Audit & Testing", actual: 3184, target: 5958, budget: 5800, otActual: 52, hpvActual: 9.40 }
+                    ],
+                    target: 14458, actual: 7984, budget: 13800, remaining: 6474, riskPercent: 44.78, otTarget: 730, otActual: 122, otPercent: 17, hpvActual: 7.80, hpvAcc: 9.40
+                },
+                {
+                    name: "Logistic",
+                    code: "LOG-05",
+                    subProcesses: [
+                        { name: "Parts Delivery", actual: 15000, target: 16000, budget: 15500, otActual: 1000, hpvActual: 28.60 },
+                        { name: "Warehouse & Shipping", actual: 11761, target: 12480, budget: 12000, otActual: 833, hpvActual: 20.10 }
+                    ],
+                    target: 28480, actual: 26761, budget: 27500, remaining: 1719, riskPercent: 6.04, otTarget: 2080, otActual: 1833, otPercent: 88, hpvActual: 28.60, hpvAcc: 20.10
+                },
+                {
+                    name: "Support",
+                    code: "SUP-06",
+                    subProcesses: [
+                        { name: "Maintenance & Eng", actual: 1000, target: 15000, budget: 14000, otActual: 200, hpvActual: 2.30 },
+                        { name: "Facility Support", actual: 794, target: 10091, budget: 9500, otActual: 177, hpvActual: 13.60 }
+                    ],
+                    target: 25091, actual: 1794, budget: 23500, remaining: 23297, riskPercent: 92.85, otTarget: 2387, otActual: 377, otPercent: 16, hpvActual: 2.30, hpvAcc: 13.60
+                }
+            ]
         };
 
-        function saveToStorage() {
-            localStorage.setItem('todo_planner_tasks', JSON.stringify(tasks));
-        }
+        let trendChartInstance = null;
+        let comboChartInstance = null;
+        let expandedDepts = {};
 
-        function showCustomDialog(title, message, isConfirm = false, onConfirm = null) {
-            document.getElementById('dialogTitle').innerText = title;
-            document.getElementById('dialogMessage').innerText = message;
-            
-            const cancelBtn = document.getElementById('dialogCancelBtn');
-            if (isConfirm) {
-                cancelBtn.classList.remove('hidden');
+        window.onload = function() {
+            initCharts();
+            updateDashboard();
+        };
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-icon-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (tabName === 'hpv') {
+                document.getElementById('filterMetric').value = 'HPV';
+            } else if (tabName === 'workingtime') {
+                document.getElementById('filterMetric').value = 'WorkingTime';
+            } else if (tabName === 'ot') {
+                document.getElementById('filterMetric').value = 'OT';
             } else {
-                cancelBtn.classList.add('hidden');
+                document.getElementById('filterMetric').value = 'All';
             }
-
-            dialogCallback = onConfirm;
-            document.getElementById('customDialogModal').classList.remove('hidden');
-        }
-
-        function closeCustomDialog(result) {
-            document.getElementById('customDialogModal').classList.add('hidden');
-            if (result && typeof dialogCallback === 'function') {
-                dialogCallback();
-            }
-            dialogCallback = null;
-        }
-
-        function getFilteredTasks() {
-            const search = document.getElementById('searchInput').value.toLowerCase().trim();
-            const status = document.getElementById('filterStatus').value;
-            const priority = document.getElementById('filterPriority').value;
-            const channel = document.getElementById('filterChannel').value;
-
-            return tasks.filter(task => {
-                const matchesSearch = task.title.toLowerCase().includes(search) || 
-                                      task.notes.toLowerCase().includes(search) ||
-                                      task.category.toLowerCase().includes(search);
-                const matchesStatus = status === 'ALL' || task.status === status;
-                const matchesPriority = priority === 'ALL' || task.priority === priority;
-                const matchesChannel = channel === 'ALL' || task.channel === channel;
-
-                return matchesSearch && matchesStatus && matchesPriority && matchesChannel;
-            });
-        }
-
-        function applyFilters() {
-            renderTable();
-        }
-
-        function clearFilters() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('filterStatus').value = 'ALL';
-            document.getElementById('filterPriority').value = 'ALL';
-            document.getElementById('filterChannel').value = 'ALL';
-            renderTable();
-        }
-
-        function calculateDaysRemaining(dueDateStr) {
-            if (!dueDateStr) return 0;
-            const today = new Date(2026, 4, 18);
-            today.setHours(0,0,0,0);
-            const due = new Date(dueDateStr);
-            due.setHours(0,0,0,0);
-            
-            const diffTime = due - today;
-            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        }
-
-        function formatDateDisplay(dateStr) {
-            if (!dateStr) return '-';
-            const d = new Date(dateStr);
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('taskTableBody');
-            const mobileContainer = document.getElementById('mobileTaskCards');
-            const emptyState = document.getElementById('emptyState');
-            const filtered = getFilteredTasks();
-
-            tbody.innerHTML = '';
-            mobileContainer.innerHTML = '';
-
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-            } else {
-                emptyState.classList.add('hidden');
-            }
-
-            filtered.forEach(task => {
-                const daysLeft = calculateDaysRemaining(task.dueDate);
-                const isCompleted = task.status === 'Completed';
-
-                let daysClass = 'bg-slate-100 text-slate-700';
-                if (!isCompleted) {
-                    if (daysLeft < 0) {
-                        daysClass = 'bg-red-100 text-red-700 font-bold border border-red-200';
-                    } else if (daysLeft <= 3) {
-                        daysClass = 'bg-amber-100 text-amber-800 font-semibold border border-amber-200';
-                    } else {
-                        daysClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-                    }
-                }
-
-                let statusBadge = 'status-badge-notstarted';
-                if (task.status === 'Completed') statusBadge = 'status-badge-completed';
-                if (task.status === 'In Progress') statusBadge = 'status-badge-inprogress';
-
-                let priorityClass = 'priority-medium';
-                if (task.priority === 'High') priorityClass = 'priority-high';
-                if (task.priority === 'Low') priorityClass = 'priority-low';
-
-                // 1. Render Desktop Table Row
-                const tr = document.createElement('tr');
-                tr.className = `hover:bg-purple-50/40 transition duration-150 ${isCompleted ? 'bg-slate-50/60 opacity-80' : ''}`;
-
-                tr.innerHTML = `
-                    <td class="py-3 px-3 text-center">
-                        <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" 
-                               class="w-4 h-4 rounded text-purple-700 focus:ring-purple-500 border-slate-300 cursor-pointer">
-                    </td>
-                    <td class="py-3 px-4 font-medium ${isCompleted ? 'line-through text-slate-400' : 'text-slate-800'}">
-                        ${escapeHtml(task.title)}
-                    </td>
-                    <td class="py-3 px-3 text-slate-600 font-medium">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-xs">
-                            <i class="${getChannelIcon(task.channel)}"></i>
-                            ${escapeHtml(task.channel)}
-                        </span>
-                    </td>
-                    <td class="py-3 px-3">
-                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadge}">
-                            ${task.status}
-                        </span>
-                    </td>
-                    <td class="py-3 px-3 text-slate-600 text-xs font-mono">
-                        ${formatDateDisplay(task.dueDate)}
-                    </td>
-                    <td class="py-3 px-3 text-center">
-                        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-mono ${daysClass}">
-                            ${daysLeft > 0 ? '+' + daysLeft : daysLeft}
-                        </span>
-                    </td>
-                    <td class="py-3 px-3 text-center">
-                        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium ${priorityClass}">
-                            ${task.priority}
-                        </span>
-                    </td>
-                    <td class="py-3 px-3 text-slate-600 text-xs">
-                        ${escapeHtml(task.category || '-')}
-                    </td>
-                    <td class="py-3 px-3 text-center text-slate-500 text-xs">
-                        ${escapeHtml(task.timeSpent || '-')}
-                    </td>
-                    <td class="py-3 px-4 text-slate-500 text-xs max-w-[280px] truncate" title="${escapeHtml(task.notes)}">
-                        ${escapeHtml(task.notes || '-')}
-                    </td>
-                    <td class="py-3 px-3 text-center">
-                        <div class="flex items-center justify-center gap-1">
-                            <button onclick="openEditTaskModal('${task.id}')" class="p-1.5 text-slate-400 hover:text-purple-600 rounded-lg hover:bg-slate-100 transition">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </button>
-                            <button onclick="confirmDeleteTask('${task.id}')" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 transition">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-
-                // 2. Render Mobile Card
-                const card = document.createElement('div');
-                card.className = `bg-white rounded-2xl p-4 shadow-sm border border-purple-100 flex flex-col gap-2.5 transition ${isCompleted ? 'opacity-75 bg-slate-50' : ''}`;
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-2.5">
-                            <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')"
-                                   class="w-5 h-5 rounded text-purple-700 focus:ring-purple-500 border-slate-300 mt-0.5 cursor-pointer">
-                            <div>
-                                <h4 class="font-semibold text-sm ${isCompleted ? 'line-through text-slate-400' : 'text-slate-800'}">
-                                    ${escapeHtml(task.title)}
-                                </h4>
-                                <div class="flex items-center gap-2 mt-1">
-                                    <span class="inline-flex items-center gap-1 text-xs text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded-md">
-                                        <i class="${getChannelIcon(task.channel)}"></i>
-                                        ${escapeHtml(task.channel)}
-                                    </span>
-                                    <span class="text-xs text-slate-400">•</span>
-                                    <span class="text-xs text-slate-500">${escapeHtml(task.category || 'ทั่วไป')}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium shrink-0 ${priorityClass}">
-                            ${task.priority}
-                        </span>
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
-                        <div class="flex items-center gap-2">
-                            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge}">
-                                ${task.status}
-                            </span>
-                            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-mono ${daysClass}">
-                                ${daysLeft > 0 ? '+' + daysLeft + ' วัน' : daysLeft === 0 ? 'ครบวันนี้' : 'เลย ' + Math.abs(daysLeft) + ' วัน'}
-                            </span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="openEditTaskModal('${task.id}')" class="p-1.5 text-slate-500 hover:text-purple-700 bg-slate-50 rounded-lg active:bg-slate-200">
-                                <i class="fa-solid fa-pen-to-square text-xs"></i>
-                            </button>
-                            <button onclick="confirmDeleteTask('${task.id}')" class="p-1.5 text-slate-500 hover:text-red-600 bg-slate-50 rounded-lg active:bg-slate-200">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                    ${task.notes ? `<p class="text-xs text-slate-500 bg-slate-50 p-2 rounded-xl border border-slate-100 mt-1">${escapeHtml(task.notes)}</p>` : ''}
-                `;
-                mobileContainer.appendChild(card);
-            });
-
-            updateKPIs();
-            updateCharts();
-            renderCalendar();
-        }
-
-        function getChannelIcon(channel) {
-            switch(channel) {
-                case 'YouTube': return 'fa-brands fa-youtube text-red-600';
-                case 'TikTok': return 'fa-brands fa-tiktok text-slate-900';
-                case 'Instagram': return 'fa-brands fa-instagram text-pink-600';
-                case 'Facebook': return 'fa-brands fa-facebook text-blue-600';
-                case 'Podcast': return 'fa-solid fa-podcast text-purple-600';
-                case 'Blog': return 'fa-solid fa-newspaper text-emerald-600';
-                default: return 'fa-solid fa-globe text-slate-500';
-            }
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-
-        function toggleTaskDone(id) {
-            const task = tasks.find(t => t.id === id);
-            if (task) {
-                task.status = task.status === 'Completed' ? 'In Progress' : 'Completed';
-                saveToStorage();
-                renderTable();
-            }
-        }
-
-        function confirmDeleteTask(id) {
-            showCustomDialog(
-                'ยืนยันการลบงาน',
-                'คุณต้องการลบรายการงานนี้ใช่หรือไม่?',
-                true,
-                () => {
-                    tasks = tasks.filter(t => t.id !== id);
-                    saveToStorage();
-                    renderTable();
-                }
-            );
-        }
-
-        function openAddTaskModal() {
-            document.getElementById('modalTitle').innerText = 'เพิ่มรายการงานใหม่';
-            document.getElementById('taskForm').reset();
-            document.getElementById('taskId').value = '';
-            document.getElementById('taskDueDate').value = '2026-05-20';
-            document.getElementById('taskModal').classList.remove('hidden');
-        }
-
-        function openEditTaskModal(id) {
-            const task = tasks.find(t => t.id === id);
-            if (!task) return;
-
-            document.getElementById('modalTitle').innerText = 'แก้ไขรายการงาน';
-            document.getElementById('taskId').value = task.id;
-            document.getElementById('taskTitle').value = task.title;
-            document.getElementById('taskChannel').value = task.channel;
-            document.getElementById('taskStatus').value = task.status;
-            document.getElementById('taskDueDate').value = task.dueDate;
-            document.getElementById('taskPriority').value = task.priority;
-            document.getElementById('taskCategory').value = task.category;
-            document.getElementById('taskTimeSpent').value = task.timeSpent;
-            document.getElementById('taskNotes').value = task.notes;
-
-            document.getElementById('taskModal').classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('taskModal').classList.add('hidden');
-        }
-
-        function saveTask(event) {
-            event.preventDefault();
-            const id = document.getElementById('taskId').value;
-            const title = document.getElementById('taskTitle').value.trim();
-            const channel = document.getElementById('taskChannel').value;
-            const status = document.getElementById('taskStatus').value;
-            const dueDate = document.getElementById('taskDueDate').value;
-            const priority = document.getElementById('taskPriority').value;
-            const category = document.getElementById('taskCategory').value;
-            const timeSpent = document.getElementById('taskTimeSpent').value.trim();
-            const notes = document.getElementById('taskNotes').value.trim();
-
-            if (id) {
-                const task = tasks.find(t => t.id === id);
-                if (task) {
-                    Object.assign(task, { title, channel, status, dueDate, priority, category, timeSpent, notes });
-                }
-            } else {
-                const newTask = {
-                    id: Date.now().toString(),
-                    title, channel, status, dueDate, priority, category, timeSpent, notes
-                };
-                tasks.push(newTask);
-            }
-
-            saveToStorage();
-            closeModal();
-            renderTable();
-        }
-
-        function updateKPIs() {
-            const total = tasks.length;
-            const completed = tasks.filter(t => t.status === 'Completed').length;
-            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-
-            document.getElementById('kpiTotalTasks').innerText = total;
-            document.getElementById('kpiCompletedPercent').innerText = `${percent}%`;
+            updateDashboard();
         }
 
         function initCharts() {
-            const ctx1 = document.getElementById('statusDonutChart').getContext('2d');
-            statusChartInstance = new Chart(ctx1, {
-                type: 'doughnut',
+            // Chart 1: Trend Area Chart
+            const ctx1 = document.getElementById('trendAreaChart').getContext('2d');
+            trendChartInstance = new Chart(ctx1, {
+                type: 'line',
                 data: {
-                    labels: ['งานที่ยังไม่เสร็จ', 'งานที่เสร็จ'],
-                    datasets: [{
-                        data: [0, 0],
-                        backgroundColor: ['#381363', '#c4b5fd'],
-                        borderWidth: 0,
-                        hoverOffset: 4
-                    }]
+                    labels: rawDashboardData.monthlyTracking.map(m => m.month),
+                    datasets: [
+                        {
+                            label: 'HPV ACC Target',
+                            data: rawDashboardData.monthlyTracking.map(m => m.hpvTarget),
+                            borderColor: '#2563eb',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 3,
+                            fill: false,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'HPV ACC Actual',
+                            data: rawDashboardData.monthlyTracking.map(m => m.hpvActual),
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#8b5cf6',
+                            pointRadius: 4,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Working Time (k hrs)',
+                            data: rawDashboardData.monthlyTracking.map(m => (m.workingActual / 1000).toFixed(1)),
+                            borderColor: '#14b8a6',
+                            backgroundColor: 'rgba(20, 184, 166, 0.1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#14b8a6',
+                            pointRadius: 3,
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    cutout: '68%'
-                }
-            });
-
-            const ctx2 = document.getElementById('priorityBarChart').getContext('2d');
-            priorityChartInstance = new Chart(ctx2, {
-                type: 'bar',
-                data: {
-                    labels: ['High', 'Medium', 'Low'],
-                    datasets: [{
-                        label: 'จำนวนงาน',
-                        data: [0, 0, 0],
-                        backgroundColor: ['#2e1065', '#6d28d9', '#c4b5fd'],
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
                     scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Prompt' } } },
-                        x: { ticks: { font: { family: 'Prompt' } } }
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Prompt', size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Prompt', size: 11 } }
+                        }
                     }
                 }
             });
 
-            const ctx3 = document.getElementById('overdueChart').getContext('2d');
-            overdueChartInstance = new Chart(ctx3, {
+            // Chart 2: Combo Bar & Margin Line Chart
+            const ctx2 = document.getElementById('deptComboChart').getContext('2d');
+            comboChartInstance = new Chart(ctx2, {
                 type: 'bar',
                 data: {
-                    labels: ['อยู่ในกำหนด', 'เลยกำหนด'],
-                    datasets: [{
-                        data: [0, 0],
-                        backgroundColor: ['#2e1065', '#a855f7'],
-                        borderRadius: 6
-                    }]
+                    labels: rawDashboardData.departments.map(d => d.name),
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Working Actual (hrs)',
+                            data: rawDashboardData.departments.map(d => d.actual),
+                            backgroundColor: ['#14b8a6', '#06b6d4', '#0284c7', '#3b82f6', '#6366f1', '#8b5cf6'],
+                            borderRadius: 6,
+                            barThickness: 28,
+                            yAxisID: 'y'
+                        },
+                        {
+                            type: 'line',
+                            label: '% Achievement',
+                            data: rawDashboardData.departments.map(d => Math.round((d.actual / d.target) * 100)),
+                            borderColor: '#1e293b',
+                            borderWidth: 2.5,
+                            pointBackgroundColor: '#1e293b',
+                            pointRadius: 5,
+                            tension: 0.2,
+                            yAxisID: 'y1'
+                        }
+                    ]
                 },
                 options: {
-                    indexAxis: 'y',
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
                     scales: {
-                        x: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Prompt' } } },
-                        y: { ticks: { font: { family: 'Prompt' } } }
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Prompt', size: 11 } }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: {
+                                font: { family: 'Prompt', size: 11 },
+                                callback: value => value + '%'
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Prompt', size: 11 } }
+                        }
                     }
                 }
             });
-
-            updateCharts();
         }
 
-        function updateCharts() {
-            if (!statusChartInstance) return;
+        function updateDashboard() {
+            const selectedDept = document.getElementById('filterDept').value;
+            const selectedMetric = document.getElementById('filterMetric').value;
 
-            const completedCount = tasks.filter(t => t.status === 'Completed').length;
-            const pendingCount = tasks.length - completedCount;
-            statusChartInstance.data.datasets[0].data = [pendingCount, completedCount];
-            statusChartInstance.update();
-
-            const highCount = tasks.filter(t => t.priority === 'High').length;
-            const medCount = tasks.filter(t => t.priority === 'Medium').length;
-            const lowCount = tasks.filter(t => t.priority === 'Low').length;
-            priorityChartInstance.data.datasets[0].data = [highCount, medCount, lowCount];
-            priorityChartInstance.update();
-
-            let onTime = 0;
-            let overdue = 0;
-            tasks.forEach(t => {
-                if (t.status !== 'Completed') {
-                    const days = calculateDaysRemaining(t.dueDate);
-                    if (days < 0) overdue++;
-                    else onTime++;
-                }
-            });
-            overdueChartInstance.data.datasets[0].data = [onTime, overdue];
-            overdueChartInstance.update();
-        }
-
-        function changeMonth(delta) {
-            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
-            renderCalendar();
-        }
-
-        function renderCalendar() {
-            const container = document.getElementById('calendarDays');
-            const monthYearHeader = document.getElementById('calendarMonthYear');
-            
-            const year = currentCalendarDate.getFullYear();
-            const month = currentCalendarDate.getMonth();
-
-            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-            monthYearHeader.innerText = `${monthNames[month]} ${year}`;
-
-            container.innerHTML = '';
-
-            const firstDayIndex = new Date(year, month, 1).getDay();
-            const adjustedFirstDay = (firstDayIndex === 0 ? 6 : firstDayIndex - 1);
-
-            const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
-            const prevMonthDays = new Date(year, month, 0).getDate();
-
-            const dueDates = tasks.map(t => t.dueDate);
-            const todayStr = '2026-05-18';
-
-            for (let i = adjustedFirstDay; i > 0; i--) {
-                const dayNum = prevMonthDays - i + 1;
-                const div = document.createElement('div');
-                div.className = 'py-1 text-slate-300 font-light';
-                div.innerText = dayNum;
-                container.appendChild(div);
+            let filteredDepts = rawDashboardData.departments;
+            if (selectedDept !== 'All') {
+                filteredDepts = rawDashboardData.departments.filter(d => d.name === selectedDept);
             }
 
-            for (let day = 1; day <= totalDaysInMonth; day++) {
-                const div = document.createElement('div');
-                const formattedDay = day < 10 ? `0${day}` : day;
-                const formattedMonth = (month + 1) < 10 ? `0${month + 1}` : (month + 1);
-                const dateStr = `${year}-${formattedMonth}-${formattedDay}`;
+            // Calculate aggregated metrics
+            const totalWorkingTarget = filteredDepts.reduce((sum, d) => sum + d.target, 0);
+            const totalWorkingActual = filteredDepts.reduce((sum, d) => sum + d.actual, 0);
+            const totalOtTarget = filteredDepts.reduce((sum, d) => sum + d.otTarget, 0);
+            const totalOtActual = filteredDepts.reduce((sum, d) => sum + d.otActual, 0);
+            const totalRemaining = filteredDepts.reduce((sum, d) => sum + d.remaining, 0);
 
-                const isToday = dateStr === todayStr;
-                const hasTask = dueDates.includes(dateStr);
+            const workingAchPercent = totalWorkingTarget > 0 ? ((totalWorkingActual / totalWorkingTarget) * 100).toFixed(1) : 0;
+            const otAchPercent = totalOtTarget > 0 ? ((totalOtActual / totalOtTarget) * 100).toFixed(1) : 0;
+            const riskPercent = totalWorkingTarget > 0 ? ((totalRemaining / totalWorkingTarget) * 100).toFixed(2) : 0;
 
-                let cellStyle = 'py-1 my-0.5 rounded-lg flex flex-col items-center justify-center text-xs relative cursor-pointer hover:bg-purple-100 transition';
+            // Update KPI Card UI
+            document.getElementById('kpiWorkingActual').innerText = totalWorkingActual.toLocaleString();
+            document.getElementById('kpiWorkingTarget').innerText = totalWorkingTarget.toLocaleString();
+            document.getElementById('kpiWorkingAch').innerText = `${workingAchPercent}% Ach`;
 
-                if (isToday) {
-                    cellStyle += ' bg-red-500 text-white font-bold shadow-sm';
-                } else if (hasTask) {
-                    cellStyle += ' bg-purple-100 text-purple-900 font-semibold';
-                } else {
-                    cellStyle += ' text-slate-700';
+            document.getElementById('kpiOtActual').innerText = totalOtActual.toLocaleString();
+            document.getElementById('kpiOtTarget').innerText = totalOtTarget.toLocaleString();
+            document.getElementById('kpiOtAch').innerText = `${otAchPercent}% Ach`;
+
+            document.getElementById('kpiRiskPercent').innerText = `${riskPercent}%`;
+            document.getElementById('kpiRemaining').innerText = totalRemaining.toLocaleString();
+
+            // Update Charts
+            if (comboChartInstance) {
+                comboChartInstance.data.labels = filteredDepts.map(d => d.name);
+                comboChartInstance.data.datasets[0].data = filteredDepts.map(d => selectedMetric === 'OT' ? d.otActual : d.actual);
+                comboChartInstance.data.datasets[0].label = selectedMetric === 'OT' ? 'OT Actual (hrs)' : 'Working Actual (hrs)';
+                comboChartInstance.data.datasets[1].data = filteredDepts.map(d => {
+                    const baseTarget = selectedMetric === 'OT' ? d.otTarget : d.target;
+                    const baseActual = selectedMetric === 'OT' ? d.otActual : d.actual;
+                    return baseTarget > 0 ? Math.round((baseActual / baseTarget) * 100) : 0;
+                });
+                comboChartInstance.update();
+            }
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('execTableBody');
+            const searchVal = document.getElementById('tableSearch').value.toLowerCase().trim();
+            const selectedDept = document.getElementById('filterDept').value;
+
+            tbody.innerHTML = '';
+
+            let filteredDepts = rawDashboardData.departments;
+            if (selectedDept !== 'All') {
+                filteredDepts = filteredDepts.filter(d => d.name === selectedDept);
+            }
+
+            if (searchVal) {
+                filteredDepts = filteredDepts.filter(d => d.name.toLowerCase().includes(searchVal) || d.code.toLowerCase().includes(searchVal));
+            }
+
+            filteredDepts.forEach((dept, index) => {
+                const variance = dept.target - dept.actual;
+                const variancePercent = dept.target > 0 ? (((dept.target - dept.actual) / dept.target) * 100).toFixed(1) : 0;
+                const percentAch = dept.target > 0 ? Math.round((dept.actual / dept.target) * 100) : 0;
+                const fillWidth = Math.min(percentAch, 100);
+
+                // Status Icon logic matching Image 2 (Green circle, orange triangle, red diamond)
+                let statusBadge = '<span class="inline-flex items-center gap-1 font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-circle text-[8px]"></i> ' + percentAch + '%</span>';
+                if (percentAch > 80 && percentAch <= 95) {
+                    statusBadge = '<span class="inline-flex items-center gap-1 font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i> ' + percentAch + '%</span>';
+                } else if (percentAch <= 80) {
+                    statusBadge = '<span class="inline-flex items-center gap-1 font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-diamond text-[8px]"></i> ' + percentAch + '%</span>';
                 }
 
-                div.className = cellStyle;
-                div.innerHTML = `
-                    <span>${day}</span>
-                    ${hasTask && !isToday ? '<span class="w-1.5 h-1.5 bg-purple-600 rounded-full mt-0.5"></span>' : ''}
-                `;
+                const isExpanded = expandedDepts[dept.name];
 
-                div.onclick = function() {
-                    document.getElementById('searchInput').value = dateStr;
-                    applyFilters();
+                // Parent Department Row
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition duration-150 font-medium cursor-pointer border-b border-slate-100';
+                tr.onclick = function() {
+                    expandedDepts[dept.name] = !expandedDepts[dept.name];
+                    renderTable();
                 };
 
-                container.appendChild(div);
-            }
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-slate-800 flex items-center gap-2">
+                        <button class="text-slate-400 hover:text-teal-600 w-4 h-4 flex items-center justify-center">
+                            <i class="fa-solid ${isExpanded ? 'fa-minus-square' : 'fa-plus-square'} text-xs"></i>
+                        </button>
+                        <span>${dept.name}</span>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 font-normal px-1.5 py-0.5 rounded">${dept.code}</span>
+                    </td>
+                    <td class="py-3 px-3 text-slate-500 text-xs font-normal">All Sub-units (${dept.subProcesses.length})</td>
+                    <td class="py-3 px-3 text-right font-bold text-slate-800">
+                        <div class="flex flex-col items-end">
+                            <span>${dept.actual.toLocaleString()}</span>
+                            <!-- Micro horizontal progress bar -->
+                            <div class="w-20 bg-slate-100 h-1.5 rounded-full overflow-hidden mt-1">
+                                <div class="bg-teal-500 h-full rounded-full table-bar-fill" style="width: ${fillWidth}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 text-right text-slate-600 font-mono">${dept.target.toLocaleString()}</td>
+                    <td class="py-3 px-3 text-right text-slate-500 font-mono">${dept.budget.toLocaleString()}</td>
+                    <td class="py-3 px-3 text-center font-semibold text-emerald-600">+${variance.toLocaleString()}</td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="inline-flex items-center gap-0.5 font-bold text-emerald-600">
+                            <i class="fa-solid fa-caret-up text-xs"></i> ${variancePercent}%
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-right text-slate-700 font-mono">${dept.otActual.toLocaleString()} hrs</td>
+                    <td class="py-3 px-3 text-right text-purple-700 font-semibold font-mono">${dept.hpvActual.toFixed(2)}</td>
+                    <td class="py-3 px-3 text-center">${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+
+                // Sub-process Breakdown Rows (If Expanded)
+                if (isExpanded) {
+                    dept.subProcesses.forEach(sub => {
+                        const subVar = sub.target - sub.actual;
+                        const subVarPct = sub.target > 0 ? (((sub.target - sub.actual) / sub.target) * 100).toFixed(1) : 0;
+                        const subAch = sub.target > 0 ? Math.round((sub.actual / sub.target) * 100) : 0;
+
+                        const subTr = document.createElement('tr');
+                        subTr.className = 'bg-teal-50/30 text-slate-600 border-b border-slate-100 text-xs';
+                        subTr.innerHTML = `
+                            <td class="py-2.5 px-4 pl-10 text-slate-600 font-medium flex items-center gap-2">
+                                <i class="fa-solid fa-turn-up rotate-90 text-slate-300 text-[10px]"></i>
+                                ${sub.name}
+                            </td>
+                            <td class="py-2.5 px-3 text-slate-400 italic">Sub-process</td>
+                            <td class="py-2.5 px-3 text-right font-medium text-slate-700">${sub.actual.toLocaleString()}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-500 font-mono">${sub.target.toLocaleString()}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-400 font-mono">${sub.budget.toLocaleString()}</td>
+                            <td class="py-2.5 px-3 text-center text-emerald-600 font-mono">+${subVar.toLocaleString()}</td>
+                            <td class="py-2.5 px-3 text-center text-emerald-600 font-mono">+${subVarPct}%</td>
+                            <td class="py-2.5 px-3 text-right text-slate-500 font-mono">${sub.otActual} hrs</td>
+                            <td class="py-2.5 px-3 text-right text-purple-600 font-mono">${sub.hpvActual.toFixed(2)}</td>
+                            <td class="py-2.5 px-3 text-center">
+                                <span class="text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded">${subAch}%</span>
+                            </td>
+                        `;
+                        tbody.appendChild(subTr);
+                    });
+                }
+            });
         }
 
-        function exportToCSV() {
-            if (tasks.length === 0) {
-                showCustomDialog('ส่งออก CSV', 'ไม่มีข้อมูลสำหรับส่งออก');
-                return;
-            }
-
-            let csv = '\uFEFF';
-            csv += 'ID,งาน / ภารกิจ,ช่องทาง,สถานะ,วันครบกำหนด,ระดับความสำคัญ,ประเภทงาน,เวลาที่ใช้,หมายเหตุ\n';
-
-            tasks.forEach(t => {
-                csv += `"${t.id}","${t.title}","${t.channel}","${t.status}","${t.dueDate}","${t.priority}","${t.category}","${t.timeSpent}","${t.notes}"\n`;
+        function exportDataCSV() {
+            let csv = '\uFEFFDepartment,Code,SubProcess,Actual_Hrs,Target_Hrs,Budget_Hrs,Variance,Variance_Percent,OT_Actual,HPV_Actual\n';
+            rawDashboardData.departments.forEach(d => {
+                const variance = d.target - d.actual;
+                const variancePct = d.target > 0 ? (((d.target - d.actual) / d.target) * 100).toFixed(1) : 0;
+                csv += `"${d.name}","${d.code}","Total",${d.actual},${d.target},${d.budget},${variance},${variancePct}%,${d.otActual},${d.hpvActual}\n`;
+                d.subProcesses.forEach(sub => {
+                    const subVar = sub.target - sub.actual;
+                    const subVarPct = sub.target > 0 ? (((sub.target - sub.actual) / sub.target) * 100).toFixed(1) : 0;
+                    csv += `"${d.name}","${d.code}","${sub.name}",${sub.actual},${sub.target},${sub.budget},${subVar},${subVarPct}%,${sub.otActual},${sub.hpvActual}\n`;
+                });
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             const url = URL.createObjectURL(blob);
             link.setAttribute('href', url);
-            link.setAttribute('download', `todo_planner_${new Date().toISOString().slice(0,10)}.csv`);
+            link.setAttribute('download', `executive_hpv_summary_${new Date().toISOString().slice(0,10)}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-        }
-
-        function confirmResetDemoData() {
-            showCustomDialog(
-                'รีเซ็ตข้อมูล',
-                'คุณต้องการรีเซ็ตกลับเป็นข้อมูลตัวอย่างตั้งต้นหรือไม่?',
-                true,
-                () => {
-                    tasks = JSON.parse(JSON.stringify(demoTasks));
-                    saveToStorage();
-                    clearFilters();
-                }
-            );
         }
     </script>
 </body>
